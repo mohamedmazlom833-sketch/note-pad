@@ -1,0 +1,75 @@
+{
+  "name": "personal-notepad",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A private, single-user desktop workspace for notes, tasks, journaling, goals, ideas, calendars and passwords.",
+  "author": "Local User",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "dev": "next dev",
+    "dev:desktop": "electron .",
+    "build:web": "next build && node scripts/prepare-standalone.mjs",
+    "build": "npm run build:web && electron-builder",
+    "dist": "npm run build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "build": {
+    "appId": "com.personalnotepad.desktop",
+    "productName": "Personal Notepad",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/main.cjs",
+      "desktop/icon.ico",
+      "package.json",
+      ".next/standalone-app/**/*"
+    ],
+    "asar": false,
+    "win": {
+      "icon": "desktop/icon.ico",
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Personal-Notepad-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Personal Notepad"
+    }
+  },
+  "dependencies": {
+    "@tiptap/extension-image": "^3.33.1",
+    "@tiptap/extension-link": "^3.33.1",
+    "@tiptap/extension-placeholder": "^3.33.1",
+    "@tiptap/extension-underline": "^3.33.1",
+    "@tiptap/pm": "^3.33.1",
+    "@tiptap/react": "^3.33.1",
+    "@tiptap/starter-kit": "^3.33.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.72.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanitize-html": "^2.18.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/sanitize-html": "^2.16.0",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "postcss": "^8.5.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}
