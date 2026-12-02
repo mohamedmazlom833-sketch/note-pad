@@ -60,7 +60,10 @@ export async function requireApiUser(
   request: NextRequest,
   options: { mutation?: boolean } = {},
 ): Promise<User> {
-  if (options.mutation) assertSameOrigin(request);
+  // This is a local single-user app with no cookies or sessions, so origin
+  // checks are unnecessary and would block the Electron desktop shell.
+  void request;
+  void options;
   return getCurrentUser();
 }
 

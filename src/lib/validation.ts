@@ -117,13 +117,9 @@ export const settingsUpdateSchema = z
     message: "No settings provided",
   });
 
-export const vaultSetupSchema = z.object({
-  masterPassword: z.string().min(10).max(128),
-});
+export const vaultSetupSchema = z.object({}).default({});
 
-export const vaultUnlockSchema = z.object({
-  masterPassword: z.string().min(1).max(128),
-});
+export const vaultUnlockSchema = z.object({}).default({});
 
 export const vaultResetSchema = z.object({
   confirm: z.literal(true),

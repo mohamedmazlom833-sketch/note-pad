@@ -15,7 +15,7 @@ A quiet, dark-and-gold workspace for daily notes, to-dos, journaling, goals, ide
 | Goals | Deadlines, milestones, progress tracking and linked tasks. |
 | Ideas | Capture ideas, tag them and promote any idea into a note or task. |
 | Calendar | Month, week and day views with events that can link to tasks and goals. |
-| Password Vault | AES-256-GCM encrypted entries protected by a master password you choose. Secrets are never written to search, exports or logs. |
+| Password Vault | AES-256-GCM encrypted entries with a local key stored only in your workspace. No master password to remember. Secrets are never written to search, exports or logs. |
 | Search | Ctrl/⌘+K searches across every module. |
 | Settings | Display name, English/Arabic (with RTL), week start, notifications, export and optional starter content. |
 
@@ -99,7 +99,7 @@ Optional demo setting:
 3. Mark favorites with the star action to surface important items.
 4. Check the bell menu for overdue tasks, upcoming events and goal deadlines.
 5. In Settings → **Data & backup**, download a JSON backup whenever you want one. Keep it somewhere safe; it contains your content in readable form. Vault secrets are deliberately excluded.
-6. For the vault: open **Password Vault**, choose a master password of at least 10 characters, then add entries. The vault locks automatically after 15 minutes of inactivity. There is no account password and no recovery — store your master password separately. Resetting the vault permanently deletes its entries.
+6. For the vault: open **Password Vault** and add entries directly — it is already unlocked. No master password, no account, no recovery prompt. Resetting the vault permanently deletes its entries.
 
 ### First-run note
 
@@ -109,7 +109,7 @@ A fresh database starts empty with the display name **Friend**. Change it any ti
 
 - Backups are JSON files produced by Settings → Export data.
 - To move to another machine, copy the whole `DATA_DIR` folder (database **and** `uploads/` directory) while the app is stopped. That preserves images too.
-- A JSON export does not restore images or vault secrets automatically; keep the `uploads` folder and your master password separately.
+- A JSON export does not restore images or vault secrets automatically; back up the whole `DATA_DIR` folder to keep images and encrypted vault entries together.
 
 ## Scripts
 
@@ -141,13 +141,13 @@ scripts/smoke.mjs     End-to-end API smoke suite
 
 ## Localisation
 
-English and Arabic are both complete, including right-to-left layout. The interface language is remembered on this device in a cookie and local storage. The vault master password, encryption and all content are independent of the selected language.
+English and Arabic are both complete, including right-to-left layout. The interface language is remembered on this device in a cookie and local storage. Encryption and all content are independent of the selected language.
 
 ## Security notes
 
 - There is no authentication layer because the app is intended for one local user. Anyone with access to your machine or `DATA_DIR` can read the database.
 - The desktop app binds its internal server to `127.0.0.1` on a random port; it is not reachable from other machines.
-- Passwords in the vault are encrypted with AES-256-GCM using a key derived from your master password via scrypt. Only ciphertext is stored.
+- Passwords in the vault are encrypted with AES-256-GCM using a random key stored locally in `DATA_DIR`. Only ciphertext is stored in the database entries; there is no password to type or lose.
 - The decrypted vault key is kept in server memory only and expires after 15 minutes.
 - Vault secrets are excluded from global search, exports and application logs.
 - The export file is readable JSON — store it with the same care as the database.

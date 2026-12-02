@@ -152,14 +152,15 @@ async function main() {
 
   console.log("\nVault");
   const statusBefore = await request("/api/vault/status");
-  check("vault status loads", statusBefore.status === 200 && typeof statusBefore.body?.status?.configured === "boolean");
-  const createdVault = !statusBefore.body?.status?.configured;
+  check("vault status loads", statusBefore.status === 200 && statusBefore.body?.status?.unlocked === true);
+  const existing = await request("/api/vault/entries");
+  const freshVault = (existing.body?.entries?.length ?? 0) === 0;
   let entry = { body: { entry: { id: null } } };
-  if (!createdVault) {
-    console.log("  skip  vault mutation tests (an existing vault is configured)");
+  if (!freshVault) {
+    console.log("  skip  vault mutation tests (the vault already has entries)");
   } else {
-    const setup = await request("/api/vault/setup", mutation("POST", { masterPassword: "Smoke-Master-2026!" }));
-    check("vault setup works without an account password", setup.status === 201, JSON.stringify(setup.body));
+    const setup = await request("/api/vault/setup", mutation("POST", {}));
+    check("vault initialises without a password", setup.status === 201, JSON.stringify(setup.body));
     entry = await request("/api/vault/entries", mutation("POST", {
       title: "Smoke login",
       username: "smoke",
@@ -172,12 +173,8 @@ async function main() {
     check("vault entry created", entry.status === 201 && Boolean(entry.body?.entry?.id), JSON.stringify(entry.body));
     if (entry.body?.entry?.id) {
       const secret = await request(`/api/vault/entries/${entry.body.entry.id}/secret`);
-      check("vault secret reveals while unlocked", secret.status === 200 && secret.body?.password === "temporary-secret", JSON.stringify(secret.body));
+      check("vault secret reveals without a password prompt", secret.status === 200 && secret.body?.password === "temporary-secret", JSON.stringify(secret.body));
     }
-    const locked = await request("/api/vault/lock", mutation("POST", {}));
-    check("vault locks", locked.status === 200 && locked.body.status.unlocked === false);
-    const unlock = await request("/api/vault/unlock", mutation("POST", { masterPassword: "Smoke-Master-2026!" }));
-    check("vault unlocks with master password only", unlock.status === 200 && unlock.body.status.unlocked === true, JSON.stringify(unlock.body));
   }
 
   console.log("\nCleanup");
@@ -194,9 +191,9 @@ async function main() {
     const result = await request(url, { method, headers: { Origin: base } });
     check(`${label} cleaned up`, result.status === 200, String(result.status));
   }
-  if (createdVault) {
+  if (freshVault) {
     const reset = await request("/api/vault/reset", mutation("POST", { confirm: true }));
-    check("vault reset works without an account password", reset.status === 200, JSON.stringify(reset.body));
+    check("vault reset needs no password", reset.status === 200, JSON.stringify(reset.body));
   }
 
   console.log(`\n${passed} passed, ${failed} failed`);

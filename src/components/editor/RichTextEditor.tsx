@@ -186,7 +186,6 @@ export function RichTextEditor({
     editorProps: {
       attributes: {
         class: "tiptap",
-        dir: "auto",
         "aria-label": ariaLabel || "Rich text editor",
       },
     },

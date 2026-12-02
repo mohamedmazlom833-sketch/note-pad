@@ -10,7 +10,6 @@ import {
   ExternalLink,
   KeyRound,
   Lock,
-  LockKeyhole,
   Pencil,
   Plus,
   RefreshCw,
@@ -18,7 +17,6 @@ import {
   ShieldCheck,
   Star,
   Trash2,
-  Unlock,
 } from "lucide-react";
 import { useI18n } from "@/components/providers/I18nProvider";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -34,7 +32,6 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterTabs } from "@/components/ui/FilterTabs";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { Modal } from "@/components/ui/Modal";
-import { PasswordInput } from "@/components/ui/PasswordInput";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { VaultEntryModal } from "@/components/vault/VaultEntryModal";
 import { ErrorState } from "@/components/common/ErrorState";
@@ -56,183 +53,6 @@ function displayHost(url: string): string {
   } catch {
     return url;
   }
-}
-
-function VaultSetup({ onConfigured }: { onConfigured: () => void }) {
-  const { t } = useI18n();
-  const toast = useToast();
-  const showError = useApiErrorToast();
-  const [masterPassword, setMasterPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState("");
-  const [masterError, setMasterError] = useState("");
-  const [confirmError, setConfirmError] = useState("");
-
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setFormError("");
-    setMasterError("");
-    setConfirmError("");
-    if (masterPassword.length < 10) {
-      setMasterError(t("vault.masterPasswordHint"));
-      return;
-    }
-    if (masterPassword !== confirmPassword) {
-      setConfirmError(t("vault.masterMismatch"));
-      return;
-    }
-    setSaving(true);
-    try {
-      await apiFetch("/api/vault/setup", {
-        method: "POST",
-        ...jsonRequest({ masterPassword }),
-      });
-      toast.success(t("vault.created"));
-      setMasterPassword("");
-      setConfirmPassword("");
-      onConfigured();
-    } catch (caught) {
-      if (caught instanceof ApiClientError) {
-        setFormError(caught.message);
-        if (caught.fields?.masterPassword) setMasterError(caught.fields.masterPassword);
-      } else {
-        showError(caught);
-      }
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <form onSubmit={(event) => void submit(event)} className="mx-auto max-w-xl">
-      <div className="panel overflow-hidden">
-        <div className="border-b border-line-soft bg-gradient-to-b from-gold/[0.07] to-transparent px-6 py-7 text-center">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-gold/25 bg-gold/[0.08] text-gold-light shadow-[0_0_40px_-12px_rgba(201,162,74,0.6)]">
-            <ShieldCheck className="size-6" />
-          </div>
-          <h2 className="mt-4 font-display text-2xl text-ivory">{t("vault.setupTitle")}</h2>
-          <p className="mx-auto mt-2 max-w-sm text-[11.5px] leading-relaxed text-mist">
-            {t("vault.setupDesc")}
-          </p>
-        </div>
-        <div className="space-y-4 px-6 py-6">
-          {formError ? <FormAlert>{formError}</FormAlert> : null}
-          <PasswordInput
-            label={t("vault.masterPassword")}
-            hint={t("vault.masterPasswordHint")}
-            value={masterPassword}
-            onChange={(event) => setMasterPassword(event.target.value)}
-            error={masterError}
-            autoComplete="new-password"
-            maxLength={128}
-            required
-          />
-          <PasswordInput
-            label={t("vault.confirmMasterPassword")}
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            error={confirmError}
-            autoComplete="new-password"
-            maxLength={128}
-            required
-          />
-          <Button type="submit" className="w-full" size="lg" loading={saving} icon={<LockKeyhole className="size-4" />}>
-            {saving ? t("vault.creating") : t("vault.create")}
-          </Button>
-          <div className="grid gap-2 pt-1 text-[10px] text-faint sm:grid-cols-2">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="size-3 text-gold/70" aria-hidden />
-              {t("vault.neverStored")}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="size-3 text-gold/70" aria-hidden />
-              {t("vault.encrypted")}
-            </span>
-          </div>
-        </div>
-      </div>
-    </form>
-  );
-}
-
-function VaultUnlock({
-  onUnlocked,
-  onReset,
-}: {
-  onUnlocked: () => void;
-  onReset: () => void;
-}) {
-  const { t } = useI18n();
-  const toast = useToast();
-  const showError = useApiErrorToast();
-  const [masterPassword, setMasterPassword] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState("");
-
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setFormError("");
-    if (!masterPassword) {
-      setFormError(t("vault.masterRequired"));
-      return;
-    }
-    setSaving(true);
-    try {
-      await apiFetch("/api/vault/unlock", {
-        method: "POST",
-        ...jsonRequest({ masterPassword }),
-      });
-      setMasterPassword("");
-      toast.success(t("vault.unlocked"));
-      onUnlocked();
-    } catch (caught) {
-      if (caught instanceof ApiClientError) {
-        setFormError(caught.code === "invalid_master_password" ? t("vault.incorrectMaster") : caught.message);
-      } else {
-        showError(caught);
-      }
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <form onSubmit={(event) => void submit(event)} className="mx-auto max-w-md">
-      <div className="panel p-6 text-center sm:p-8">
-        <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-gold/25 bg-gold/[0.08] text-gold-light">
-          <Lock className="size-6" />
-        </div>
-        <h2 className="mt-4 font-display text-2xl text-ivory">{t("vault.unlockTitle")}</h2>
-        <p className="mx-auto mt-2 max-w-sm text-[11.5px] leading-relaxed text-mist">
-          {t("vault.unlockDesc")}
-        </p>
-        <div className="mt-5 space-y-3 text-start">
-          {formError ? <FormAlert>{formError}</FormAlert> : null}
-          <PasswordInput
-            label={t("vault.masterPassword")}
-            value={masterPassword}
-            onChange={(event) => setMasterPassword(event.target.value)}
-            autoComplete="current-password"
-            maxLength={128}
-            autoFocus
-            required
-          />
-          <Button type="submit" className="w-full" size="lg" loading={saving} icon={<Unlock className="size-4" />}>
-            {saving ? t("vault.unlocking") : t("vault.unlock")}
-          </Button>
-        </div>
-        <p className="mt-4 text-[10px] text-faint">{t("vault.autoLock")}</p>
-        <button
-          type="button"
-          onClick={onReset}
-          className="mt-4 text-[10px] text-faint underline-offset-4 transition-colors hover:text-danger hover:underline"
-        >
-          {t("vault.reset")}
-        </button>
-      </div>
-    </form>
-  );
 }
 
 function VaultCard({
@@ -298,11 +118,7 @@ function VaultCard({
             <Star className={cn("size-3.5", entry.favorite && "fill-current")} />
           </IconButton>
           {website ? (
-            <IconButton
-              label={t("vault.openWebsite")}
-              onClick={onOpenWebsite}
-              className="size-7"
-            >
+            <IconButton label={t("vault.openWebsite")} onClick={onOpenWebsite} className="size-7">
               <ExternalLink className="size-3.5" />
             </IconButton>
           ) : null}
@@ -336,11 +152,7 @@ function VaultCard({
             >
               {revealed ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
             </IconButton>
-            <IconButton
-              label={t("vault.copyPassword")}
-              onClick={onCopyPassword}
-              className="size-7"
-            >
+            <IconButton label={t("vault.copyPassword")} onClick={onCopyPassword} className="size-7">
               <Copy className="size-3.5" />
             </IconButton>
           </>
@@ -450,9 +262,7 @@ function VaultView() {
   const searchParams = useSearchParams();
   const openId = searchParams.get("open");
 
-  const { data, loading, error, refresh, setData } = useApiQuery<VaultPayload>(
-    "/api/vault/entries",
-  );
+  const { data, loading, error, refresh, setData } = useApiQuery<VaultPayload>("/api/vault/entries");
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 200);
@@ -466,10 +276,8 @@ function VaultView() {
   const [deleteTarget, setDeleteTarget] = useState<VaultEntry | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
-  const [locking, setLocking] = useState(false);
   const [pendingOpenId, setPendingOpenId] = useState<string | null>(null);
 
-  const status = data?.status;
   const entries = data?.entries ?? [];
 
   useEffect(() => {
@@ -491,14 +299,13 @@ function VaultView() {
       setModalOpen(true);
     } catch (caught) {
       showError(caught);
-      if (caught instanceof ApiClientError && caught.code === "vault_locked") refresh();
     } finally {
       setSecretBusyId(null);
     }
   };
 
   useEffect(() => {
-    if (!pendingOpenId || !data?.status.unlocked) return;
+    if (!pendingOpenId || !data) return;
     const entry = data.entries.find((item) => item.id === pendingOpenId);
     setPendingOpenId(null);
     if (!entry) return;
@@ -523,27 +330,6 @@ function VaultView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingOpenId, data]);
 
-  useEffect(() => {
-    if (!status?.configured || !status.unlocked) return;
-    const timer = window.setInterval(() => {
-      apiFetch<{ status: VaultStatus }>("/api/vault/status")
-        .then((response) => {
-          setData((current) => (current ? { ...current, status: response.status } : current));
-          if (!response.status.unlocked) {
-            setRevealedId(null);
-            setRevealedSecret(null);
-            setModalOpen(false);
-            setEditing(null);
-            toast.info(t("vault.lockedNotice"));
-          }
-        })
-        .catch(() => {
-          // The next user action will surface any vault status issue.
-        });
-    }, 60_000);
-    return () => window.clearInterval(timer);
-  }, [status?.configured, status?.unlocked, setData, t, toast]);
-
   const hideSecret = () => {
     setRevealedId(null);
     setRevealedSecret(null);
@@ -557,7 +343,6 @@ function VaultView() {
       setRevealedSecret(secret);
     } catch (caught) {
       showError(caught);
-      if (caught instanceof ApiClientError && caught.code === "vault_locked") refresh();
     } finally {
       setSecretBusyId(null);
     }
@@ -639,35 +424,13 @@ function VaultView() {
     }
   };
 
-  const lockNow = async () => {
-    setLocking(true);
-    try {
-      const response = await apiFetch<{ status: VaultStatus }>("/api/vault/lock", {
-        method: "POST",
-      });
-      setData((current) => (current ? { ...current, status: response.status } : current));
-      hideSecret();
-      setModalOpen(false);
-      setEditing(null);
-      setEditingSecret(null);
-      toast.info(t("vault.lockedNotice"));
-    } catch (caught) {
-      showError(caught);
-    } finally {
-      setLocking(false);
-    }
-  };
-
   const filteredEntries = useMemo(() => {
     let list = entries;
     if (tab === "favorites") list = list.filter((entry) => entry.favorite);
     const term = debouncedSearch.trim().toLowerCase();
     if (term) {
       list = list.filter((entry) =>
-        [entry.title, entry.username, entry.url, entry.category]
-          .join(" ")
-          .toLowerCase()
-          .includes(term),
+        [entry.title, entry.username, entry.url, entry.category].join(" ").toLowerCase().includes(term),
       );
     }
     return list;
@@ -683,60 +446,24 @@ function VaultView() {
       subtitle={t("vault.subtitle")}
       icon={<KeyRound className="size-5" />}
       actions={
-        status?.unlocked ? (
-          <>
-            <Badge variant="success" icon={<Unlock className="size-3" />}>
-              {t("vault.unlocked")}
-            </Badge>
-            <Button
-              variant="secondary"
-              onClick={() => void lockNow()}
-              loading={locking}
-              icon={<Lock className="size-4" />}
-            >
-              {t("vault.lockNow")}
-            </Button>
-            <Button
-              onClick={() => {
-                setEditing(null);
-                setEditingSecret(null);
-                setModalOpen(true);
-              }}
-              icon={<Plus className="size-4" />}
-            >
-              {t("vault.newEntry")}
-            </Button>
-          </>
-        ) : undefined
+        <>
+          <Badge variant="success" icon={<ShieldCheck className="size-3" />}>
+            {t("vault.encrypted")}
+          </Badge>
+          <Button
+            onClick={() => {
+              setEditing(null);
+              setEditingSecret(null);
+              setModalOpen(true);
+            }}
+            icon={<Plus className="size-4" />}
+          >
+            {t("vault.newEntry")}
+          </Button>
+        </>
       }
     />
   );
-
-  if (!status?.configured) {
-    return (
-      <div className="space-y-6">
-        {header}
-        <VaultSetup onConfigured={refresh} />
-      </div>
-    );
-  }
-
-  if (!status.unlocked) {
-    return (
-      <div className="space-y-6">
-        {header}
-        <VaultUnlock onUnlocked={refresh} onReset={() => setResetOpen(true)} />
-        <VaultResetModal
-          open={resetOpen}
-          onClose={() => setResetOpen(false)}
-          onReset={() => {
-            setResetOpen(false);
-            refresh();
-          }}
-        />
-      </div>
-    );
-  }
 
   const favoritesCount = entries.filter((entry) => entry.favorite).length;
 
@@ -771,11 +498,11 @@ function VaultView() {
 
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gold/10 bg-gold/[0.025] px-4 py-3 text-[10px] text-faint">
         <span className="inline-flex items-center gap-2">
-          <ShieldCheck className="size-3.5 text-gold/70" aria-hidden />
-          {t("vault.autoLock")}
+          <CheckCircle2 className="size-3.5 text-gold/70" aria-hidden />
+          {t("common.localPrivacy")}
         </span>
         <span className="inline-flex items-center gap-2">
-          <LockKeyhole className="size-3.5 text-gold/70" aria-hidden />
+          <ShieldCheck className="size-3.5 text-gold/70" aria-hidden />
           {t("vault.encrypted")} · AES-256-GCM
         </span>
       </div>
@@ -784,14 +511,10 @@ function VaultView() {
         <EmptyState
           icon={<KeyRound className="size-5" />}
           title={
-            debouncedSearch.trim() || tab !== "all"
-              ? t("vault.emptyFilteredTitle")
-              : t("vault.emptyTitle")
+            debouncedSearch.trim() || tab !== "all" ? t("vault.emptyFilteredTitle") : t("vault.emptyTitle")
           }
           description={
-            debouncedSearch.trim() || tab !== "all"
-              ? t("vault.emptyFilteredDesc")
-              : t("vault.emptyDesc")
+            debouncedSearch.trim() || tab !== "all" ? t("vault.emptyFilteredDesc") : t("vault.emptyDesc")
           }
           action={
             <Button
