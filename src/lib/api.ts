@@ -36,34 +36,7 @@ export function json(data: unknown, status = 200, headers: Record<string, string
   });
 }
 
-export function assertSameOrigin(request: NextRequest): void {
-  const origin = request.headers.get("origin");
-  if (origin) {
-    let expected: string;
-    try {
-      expected = request.nextUrl.origin;
-    } catch {
-      expected = "";
-    }
-    if (!expected || origin !== expected) {
-      throw new ApiError(403, "invalid_origin", "Request origin is not allowed.");
-    }
-  }
-
-  const fetchSite = request.headers.get("sec-fetch-site");
-  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") {
-    throw new ApiError(403, "invalid_origin", "Cross-site requests are not allowed.");
-  }
-}
-
-export async function requireApiUser(
-  request: NextRequest,
-  options: { mutation?: boolean } = {},
-): Promise<User> {
-  // This is a local single-user app with no cookies or sessions, so origin
-  // checks are unnecessary and would block the Electron desktop shell.
-  void request;
-  void options;
+export async function requireApiUser(_request?: NextRequest): Promise<User> {
   return getCurrentUser();
 }
 

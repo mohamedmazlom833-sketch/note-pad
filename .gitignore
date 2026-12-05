@@ -8,6 +8,5 @@ dist
 *.log
 .DS_Store
 Thumbs.db
-4R-*.jpg
 next-env.d.ts
 *.tsbuildinfo

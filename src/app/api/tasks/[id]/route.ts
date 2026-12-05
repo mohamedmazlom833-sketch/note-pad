@@ -15,7 +15,7 @@ async function parseId(context: RouteContext): Promise<string> {
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const id = await parseId(context);
     const input = await readJson(request, taskUpdateSchema);
     if (input.goalId && !goalBelongsToUser(user.id, input.goalId)) {
@@ -31,7 +31,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const id = await parseId(context);
     if (!getTask(user.id, id)) notFound("Task");
     deleteTask(user.id, id);

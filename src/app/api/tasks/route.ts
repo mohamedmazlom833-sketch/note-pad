@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const input = await readJson(request, taskCreateSchema);
     if (input.goalId && !goalBelongsToUser(user.id, input.goalId)) {
       throw new ApiError(422, "invalid_goal", "The selected goal does not exist.");

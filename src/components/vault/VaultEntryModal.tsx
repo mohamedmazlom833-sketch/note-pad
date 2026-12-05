@@ -211,7 +211,7 @@ export function VaultEntryModal({
             maxLength={2000}
             autoComplete="new-password"
             required
-            hint={t("vault.masterRequired")}
+            hint={t("vault.passwordHint")}
           />
           <div className="mt-2 flex justify-end">
             <Button

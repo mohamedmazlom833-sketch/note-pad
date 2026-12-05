@@ -139,7 +139,6 @@ export type VaultEntry = {
 export type Settings = {
   locale: Locale;
   notificationsEnabled: boolean;
-  browserNotifications: boolean;
   reminderMinutes: number;
   weekStartsOn: number;
 };

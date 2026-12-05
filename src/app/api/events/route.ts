@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const input = await readJson(request, eventCreateSchema);
     const event = createEvent(user.id, {
       title: input.title,

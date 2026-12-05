@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
       app: "personal-notepad",
       version: 1,
       exportedAt: new Date().toISOString(),
-      note: "Vault secrets are intentionally excluded from portable exports. Keep a separate, safe record of your master password.",
+      note: "Vault secrets are intentionally excluded from portable exports. Back up the whole data folder to keep encrypted vault entries and images together.",
       user: { name: user.name, email: user.email, locale: user.locale },
       notes,
       tasks: listTasks(user.id),

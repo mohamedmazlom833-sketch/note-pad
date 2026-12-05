@@ -27,7 +27,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const id = await parseId(context);
     const input = await readJson(request, ideaUpdateSchema);
     const idea = updateIdea(user.id, id, {
@@ -43,7 +43,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const id = await parseId(context);
     if (!getIdea(user.id, id)) notFound("Idea");
     deleteIdea(user.id, id);

@@ -52,7 +52,7 @@ export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<
     const body = (payload ?? {}) as ErrorBody;
     const apiError = new ApiClientError(
       response.status,
-      body.code || (response.status === 401 ? "not_authenticated" : "server_error"),
+      body.code || "server_error",
       body.error || "Request failed.",
       body.fields,
     );

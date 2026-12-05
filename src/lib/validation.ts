@@ -109,17 +109,12 @@ export const settingsUpdateSchema = z
     name: nameSchema.optional(),
     locale: z.enum(["en", "ar"]).optional(),
     notificationsEnabled: z.boolean().optional(),
-    browserNotifications: z.boolean().optional(),
     reminderMinutes: z.number().int().min(0).max(10080).optional(),
     weekStartsOn: z.number().int().min(0).max(6).optional(),
   })
   .refine((value) => Object.keys(value).length > 0, {
     message: "No settings provided",
   });
-
-export const vaultSetupSchema = z.object({}).default({});
-
-export const vaultUnlockSchema = z.object({}).default({});
 
 export const vaultResetSchema = z.object({
   confirm: z.literal(true),

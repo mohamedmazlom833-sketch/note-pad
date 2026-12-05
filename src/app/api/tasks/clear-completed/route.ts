@@ -4,7 +4,7 @@ import { clearCompletedTasks } from "@/lib/data/tasks";
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const removed = clearCompletedTasks(user.id);
     return json({ ok: true, removed });
   } catch (error) {

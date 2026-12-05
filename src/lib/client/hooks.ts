@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "./api";
 
 type QueryState<T> = {
@@ -16,7 +16,6 @@ export function useApiQuery<T>(url: string | null): QueryState<T> {
   const [loading, setLoading] = useState<boolean>(Boolean(url));
   const [error, setError] = useState<unknown>(null);
   const [version, setVersion] = useState(0);
-  const firstLoad = useRef(true);
 
   useEffect(() => {
     if (!url) {
@@ -27,7 +26,6 @@ export function useApiQuery<T>(url: string | null): QueryState<T> {
     const controller = new AbortController();
     setLoading(true);
     setError(null);
-    firstLoad.current = false;
 
     apiFetch<T>(url, { signal: controller.signal })
       .then((payload) => {

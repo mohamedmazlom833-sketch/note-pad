@@ -56,9 +56,8 @@ async function main() {
   check("dashboard does not redirect to login", !dashboard.response.headers.get("location"));
   const login = await request("/login");
   check("login page is gone", login.status === 404, String(login.status));
-  registerCheck("register page is gone", await request("/register"));
-  const ai = await request("/api/ai");
-  check("AI endpoint is gone", ai.status === 404, String(ai.status));
+  check("register page is gone", (await request("/register")).status === 404);
+  check("vault setup endpoint is gone", (await request("/api/vault/setup")).status === 404);
 
   console.log("\nSettings");
   const settingsBefore = await request("/api/settings");
@@ -151,16 +150,12 @@ async function main() {
   check("export produces JSON", backup.status === 200 && backupText.includes('"notes"'));
 
   console.log("\nVault");
-  const statusBefore = await request("/api/vault/status");
-  check("vault status loads", statusBefore.status === 200 && statusBefore.body?.status?.unlocked === true);
   const existing = await request("/api/vault/entries");
   const freshVault = (existing.body?.entries?.length ?? 0) === 0;
   let entry = { body: { entry: { id: null } } };
   if (!freshVault) {
     console.log("  skip  vault mutation tests (the vault already has entries)");
   } else {
-    const setup = await request("/api/vault/setup", mutation("POST", {}));
-    check("vault initialises without a password", setup.status === 201, JSON.stringify(setup.body));
     entry = await request("/api/vault/entries", mutation("POST", {
       title: "Smoke login",
       username: "smoke",
@@ -198,10 +193,6 @@ async function main() {
 
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed === 0 ? 0 : 1);
-}
-
-function registerCheck(label, result) {
-  check(label, result.status === 404, String(result.status));
 }
 
 main().catch((error) => {

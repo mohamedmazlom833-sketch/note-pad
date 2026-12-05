@@ -4,7 +4,7 @@ import { demoDataAllowed, seedDemoContent, userHasContent } from "@/lib/data/dem
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     if (!demoDataAllowed()) {
       throw new ApiError(403, "demo_disabled", "Starter content is disabled in this environment.");
     }

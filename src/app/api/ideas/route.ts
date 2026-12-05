@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const input = await readJson(request, ideaCreateSchema);
     const idea = createIdea(user.id, { ...input, tags: uniqueTags(input.tags) });
     return json({ idea }, 201);

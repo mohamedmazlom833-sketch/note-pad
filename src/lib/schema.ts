@@ -14,24 +14,8 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS sessions (
-  id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  expires_at TEXT NOT NULL,
-  created_at TEXT NOT NULL,
-  last_used_at TEXT NOT NULL,
-  user_agent TEXT
-);
-CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
-
-CREATE TABLE IF NOT EXISTS password_reset_tokens (
-  id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  expires_at TEXT NOT NULL,
-  used_at TEXT,
-  created_at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_reset_user ON password_reset_tokens(user_id);
+DROP TABLE IF EXISTS password_reset_tokens;
+DROP TABLE IF EXISTS sessions;
 
 CREATE TABLE IF NOT EXISTS rate_limits (
   bucket TEXT PRIMARY KEY,
@@ -154,9 +138,9 @@ CREATE INDEX IF NOT EXISTS idx_events_user_start ON events(user_id, starts_at);
 CREATE TABLE IF NOT EXISTS vault_config (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   salt TEXT NOT NULL,
-  verifier_iv TEXT NOT NULL,
-  verifier_ct TEXT NOT NULL,
-  verifier_tag TEXT NOT NULL,
+  verifier_iv TEXT NOT NULL DEFAULT '',
+  verifier_ct TEXT NOT NULL DEFAULT '',
+  verifier_tag TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -184,7 +168,6 @@ CREATE TABLE IF NOT EXISTS user_settings (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   locale TEXT NOT NULL DEFAULT 'en',
   notifications_enabled INTEGER NOT NULL DEFAULT 1,
-  browser_notifications INTEGER NOT NULL DEFAULT 0,
   reminder_minutes INTEGER NOT NULL DEFAULT 15,
   week_starts_on INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL,

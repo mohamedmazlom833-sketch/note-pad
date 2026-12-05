@@ -13,7 +13,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const limit = consumeRateLimit(rateLimitLabel("upload", user.id), 120, 60 * 60 * 1000);
     if (!limit.allowed) {
       throw new ApiError(429, "rate_limited", "Too many uploads. Please try again later.");

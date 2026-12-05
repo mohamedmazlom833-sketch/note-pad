@@ -15,13 +15,12 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const input = await readJson(request, settingsUpdateSchema);
     if (input.name !== undefined) updateUserName(user.id, input.name);
     if (input.locale !== undefined) updateUserLocale(user.id, input.locale);
     const settings = updateSettingsFields(user.id, {
       notificationsEnabled: input.notificationsEnabled,
-      browserNotifications: input.browserNotifications,
       reminderMinutes: input.reminderMinutes,
       weekStartsOn: input.weekStartsOn,
     });

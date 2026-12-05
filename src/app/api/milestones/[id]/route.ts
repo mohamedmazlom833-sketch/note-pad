@@ -14,7 +14,7 @@ async function parseId(context: RouteContext): Promise<string> {
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const id = await parseId(context);
     const input = await readJson(request, milestoneUpdateSchema);
     const milestone = updateMilestone(user.id, id, input);
@@ -27,7 +27,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const id = await parseId(context);
     const goalId = deleteMilestone(user.id, id);
     if (!goalId) notFound("Milestone");

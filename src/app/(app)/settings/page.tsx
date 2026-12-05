@@ -9,7 +9,6 @@ import {
   Globe2,
   Palette,
   ShieldCheck,
-  Sparkles,
   UserRound,
 } from "lucide-react";
 import { useI18n } from "@/components/providers/I18nProvider";
@@ -82,13 +81,9 @@ export default function SettingsPage() {
   const [weekSaving, setWeekSaving] = useState(false);
 
   const [notificationsEnabled, setNotificationsEnabled] = useState(settings.notificationsEnabled);
-  const [browserNotifications, setBrowserNotifications] = useState(settings.browserNotifications);
   const [reminderMinutes, setReminderMinutes] = useState(settings.reminderMinutes);
   const [preferencesSaving, setPreferencesSaving] = useState(false);
   const [preferencesError, setPreferencesError] = useState("");
-  const [browserPermission, setBrowserPermission] = useState<
-    NotificationPermission | "unsupported"
-  >("default");
 
   const [exporting, setExporting] = useState(false);
   const [seeding, setSeeding] = useState(false);
@@ -100,17 +95,8 @@ export default function SettingsPage() {
   useEffect(() => {
     setWeekStartsOn(settings.weekStartsOn);
     setNotificationsEnabled(settings.notificationsEnabled);
-    setBrowserNotifications(settings.browserNotifications);
     setReminderMinutes(settings.reminderMinutes);
   }, [settings]);
-
-  useEffect(() => {
-    if (typeof Notification === "undefined") {
-      setBrowserPermission("unsupported");
-      return;
-    }
-    setBrowserPermission(Notification.permission);
-  }, []);
 
   const reminderChoices = useMemo(() => {
     const values = new Set(REMINDER_OPTIONS);
@@ -171,36 +157,6 @@ export default function SettingsPage() {
     }
   };
 
-  const toggleBrowserNotifications = async (checked: boolean) => {
-    setPreferencesError("");
-    if (!checked) {
-      setBrowserNotifications(false);
-      return;
-    }
-    if (browserPermission === "unsupported") {
-      toast.error(t("settings.browserUnsupported"));
-      return;
-    }
-    if (browserPermission === "denied") {
-      toast.error(t("settings.browserBlocked"));
-      return;
-    }
-    if (browserPermission === "default") {
-      try {
-        const result = await Notification.requestPermission();
-        setBrowserPermission(result);
-        if (result !== "granted") {
-          toast.error(t("settings.browserBlocked"));
-          return;
-        }
-      } catch {
-        toast.error(t("settings.browserUnsupported"));
-        return;
-      }
-    }
-    setBrowserNotifications(true);
-  };
-
   const savePreferences = async () => {
     setPreferencesError("");
     setPreferencesSaving(true);
@@ -209,7 +165,6 @@ export default function SettingsPage() {
         method: "PATCH",
         ...jsonRequest({
           notificationsEnabled,
-          browserNotifications,
           reminderMinutes,
         }),
       });
@@ -393,22 +348,6 @@ export default function SettingsPage() {
                   label={t("settings.inAppNotifications")}
                   description={t("settings.inAppDesc")}
                 />
-                <div className="h-px bg-line-soft" />
-                <Switch
-                  checked={browserNotifications}
-                  onChange={(checked) => void toggleBrowserNotifications(checked)}
-                  label={t("settings.browserNotifications")}
-                  description={
-                    browserPermission === "denied"
-                      ? t("settings.browserBlocked")
-                      : browserPermission === "unsupported"
-                        ? t("settings.browserUnsupported")
-                        : t("settings.browserDesc")
-                  }
-                  disabled={
-                    browserPermission === "denied" || browserPermission === "unsupported"
-                  }
-                />
               </div>
               <Select
                 label={t("settings.defaultReminder")}
@@ -475,7 +414,7 @@ export default function SettingsPage() {
                   variant="outline"
                   loading={seeding}
                   onClick={() => void loadStarter()}
-                  icon={<Sparkles className="size-4" />}
+                  icon={<Database className="size-4" />}
                 >
                   {seeding ? t("settings.starterLoading") : t("settings.starterLoad")}
                 </Button>

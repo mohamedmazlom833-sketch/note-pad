@@ -10,7 +10,6 @@ import {
   Plus,
   Quote,
   Search,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import { useI18n } from "@/components/providers/I18nProvider";
@@ -276,7 +275,7 @@ function JournalView() {
                 <span>{t("journal.words", { count: words })}</span>
                 <span className="text-gold/40">·</span>
                 <span className="inline-flex items-center gap-1">
-                  <Sparkles className="size-3 text-gold/50" aria-hidden />
+                  <Quote className="size-3 text-gold/50" aria-hidden />
                   {t("journal.private")}
                 </span>
               </div>

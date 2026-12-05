@@ -7,7 +7,7 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 export async function POST(request: NextRequest, context: RouteContext) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const { id } = await context.params;
     const parsed = idSchema.safeParse(id);
     if (!parsed.success) notFound("Goal");

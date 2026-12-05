@@ -82,7 +82,7 @@ export function I18nProvider({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ locale: next }),
     }).catch(() => {
-      // Language still persists locally on auth screens.
+      // Language is still saved locally if the server is unavailable.
     });
   }, []);
 

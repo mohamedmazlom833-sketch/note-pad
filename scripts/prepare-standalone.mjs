@@ -22,7 +22,6 @@ function copy(from, to, dereference = false) {
 }
 
 copy(path.join(root, ".next", "static"), path.join(standalone, ".next", "static"));
-copy(path.join(root, "public"), path.join(standalone, "public"));
 
 fs.rmSync(release, { recursive: true, force: true });
 copy(standalone, release, true);

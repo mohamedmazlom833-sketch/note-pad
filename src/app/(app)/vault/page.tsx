@@ -36,13 +36,7 @@ import { FormAlert } from "@/components/ui/FormAlert";
 import { VaultEntryModal } from "@/components/vault/VaultEntryModal";
 import { ErrorState } from "@/components/common/ErrorState";
 
-type VaultStatus = {
-  configured: boolean;
-  unlocked: boolean;
-  expiresAt: string | null;
-};
-
-type VaultPayload = { entries: VaultEntry[]; status: VaultStatus };
+type VaultPayload = { entries: VaultEntry[] };
 type SecretPayload = { password: string; notes: string };
 
 function displayHost(url: string): string {

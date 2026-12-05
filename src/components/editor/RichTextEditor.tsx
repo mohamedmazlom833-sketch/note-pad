@@ -106,7 +106,7 @@ function LinkControls({
           }
           if (event.key === "Escape") onDone();
         }}
-        placeholder="https://example.com"
+        placeholder={t("editor.linkPlaceholder")}
         className="surface-input h-8 min-w-40 flex-1 px-2.5 text-xs"
         aria-label={t("common.linkUrl")}
       />
@@ -124,13 +124,13 @@ function LinkControls({
           onDone();
         }}
         className="flex size-8 items-center justify-center rounded-md text-faint transition-colors hover:bg-white/5 hover:text-ivory"
-        aria-label="Remove link"
-        title="Remove link"
+        aria-label={t("editor.removeLink")}
+        title={t("editor.removeLink")}
       >
         <Unlink className="size-3.5" />
       </button>
       {invalid ? (
-        <span className="w-full ps-6 text-[10px] text-danger">Enter a valid http(s) link.</span>
+        <span className="w-full ps-6 text-[10px] text-danger">{t("editor.invalidLink")}</span>
       ) : null}
     </div>
   );
@@ -173,11 +173,7 @@ export function RichTextEditor({
         },
       }),
       Image.configure({ inline: false, allowBase64: false }),
-      Placeholder.configure({
-        placeholder:
-          placeholder ||
-          (t("common.language") === "Language" ? "Start writing…" : "ابدأ الكتابة…"),
-      }),
+      Placeholder.configure({ placeholder: placeholder || t("editor.placeholder") }),
     ],
     content: value || "",
     onUpdate: ({ editor: current }) => {
@@ -186,7 +182,7 @@ export function RichTextEditor({
     editorProps: {
       attributes: {
         class: "tiptap",
-        "aria-label": ariaLabel || "Rich text editor",
+        "aria-label": ariaLabel || t("editor.ariaLabel"),
       },
     },
   });

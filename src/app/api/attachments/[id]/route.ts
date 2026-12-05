@@ -39,7 +39,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const id = await parseId(context);
     const deleted = deleteAttachment(user.id, id);
     if (!deleted) throw new ApiError(404, "not_found", "Attachment was not found.");

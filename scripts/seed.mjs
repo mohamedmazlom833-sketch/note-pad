@@ -153,8 +153,8 @@ try {
 
   db.prepare(
     `INSERT INTO user_settings
-     (user_id, locale, notifications_enabled, browser_notifications, reminder_minutes, week_starts_on, created_at, updated_at)
-     VALUES (?, ?, 1, 0, 15, 1, ?, ?)
+     (user_id, locale, notifications_enabled, reminder_minutes, week_starts_on, created_at, updated_at)
+     VALUES (?, ?, 1, 15, 1, ?, ?)
      ON CONFLICT(user_id) DO UPDATE SET locale = excluded.locale, updated_at = excluded.updated_at`,
   ).run(userId, locale, nowIso, nowIso);
 
@@ -522,4 +522,4 @@ console.log(
 console.log("");
 console.log("Start the app with: npm run dev");
 console.log("There is no sign-in — the app opens straight into this workspace.");
-console.log("The password vault is intentionally empty — set it up from the Vault page.");
+console.log("The password vault is intentionally empty — add entries from the Vault page.");

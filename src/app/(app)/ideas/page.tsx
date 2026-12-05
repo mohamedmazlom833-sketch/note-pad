@@ -5,11 +5,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   FileText,
   Lightbulb,
+  ListTodo,
+  Loader2,
   MoreHorizontal,
   Pencil,
   Plus,
   Search,
-  Sparkles,
   Star,
   Trash2,
 } from "lucide-react";
@@ -94,7 +95,7 @@ function IdeaCard({
                   {t("common.edit")}
                 </MenuAction>
                 <MenuAction
-                  icon={<Sparkles className="size-3.5" />}
+                  icon={<ListTodo className="size-3.5" />}
                   onClick={() => {
                     close();
                     onPromote("task");
@@ -156,7 +157,7 @@ function IdeaCard({
         <span className="ms-auto">{relativeTime(idea.updatedAt, locale)}</span>
         {promoting ? (
           <span className="inline-flex items-center gap-1 text-gold-light">
-            <Sparkles className="size-3 animate-pulse" aria-hidden />
+            <Loader2 className="size-3 animate-spin" aria-hidden />
             {t("common.loading")}
           </span>
         ) : null}

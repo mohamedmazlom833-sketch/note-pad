@@ -19,11 +19,11 @@ A quiet, dark-and-gold workspace for daily notes, to-dos, journaling, goals, ide
 | Search | Ctrl/⌘+K searches across every module. |
 | Settings | Display name, English/Arabic (with RTL), week start, notifications, export and optional starter content. |
 
-There is no AI assistant, no network calls to a model provider and no account password.
+The app is fully local: no accounts, no passwords to sign in, no AI and no external services.
 
 ## Requirements
 
-- Node.js 22+ (the project is developed and tested on Node 26).
+- Node.js 26 (required by the native SQLite module used here).
 - npm (optional — the app can be launched directly with `node`).
 - A writable folder for the database and uploaded images.
 
@@ -109,7 +109,7 @@ A fresh database starts empty with the display name **Friend**. Change it any ti
 
 - Backups are JSON files produced by Settings → Export data.
 - To move to another machine, copy the whole `DATA_DIR` folder (database **and** `uploads/` directory) while the app is stopped. That preserves images too.
-- A JSON export does not restore images or vault secrets automatically; back up the whole `DATA_DIR` folder to keep images and encrypted vault entries together.
+- A JSON export includes note images as base64 but cannot be imported back automatically. Back up the whole `DATA_DIR` folder to keep images and encrypted vault entries together.
 
 ## Scripts
 
@@ -148,6 +148,6 @@ English and Arabic are both complete, including right-to-left layout. The interf
 - There is no authentication layer because the app is intended for one local user. Anyone with access to your machine or `DATA_DIR` can read the database.
 - The desktop app binds its internal server to `127.0.0.1` on a random port; it is not reachable from other machines.
 - Passwords in the vault are encrypted with AES-256-GCM using a random key stored locally in `DATA_DIR`. Only ciphertext is stored in the database entries; there is no password to type or lose.
-- The decrypted vault key is kept in server memory only and expires after 15 minutes.
+- The vault's random AES key is stored only in `DATA_DIR` and never leaves the device.
 - Vault secrets are excluded from global search, exports and application logs.
 - The export file is readable JSON — store it with the same care as the database.

@@ -14,7 +14,7 @@ async function parseId(context: RouteContext): Promise<string> {
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const id = await parseId(context);
     const existing = getEvent(user.id, id);
     if (!existing) notFound("Event");
@@ -43,7 +43,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
-    const user = await requireApiUser(request, { mutation: true });
+    const user = await requireApiUser(request);
     const id = await parseId(context);
     if (!getEvent(user.id, id)) notFound("Event");
     deleteEvent(user.id, id);

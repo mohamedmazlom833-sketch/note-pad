@@ -17,7 +17,6 @@ import {
   NotebookPen,
   PenLine,
   Plus,
-  Sparkles,
   Target,
   TrendingUp,
 } from "lucide-react";
@@ -330,7 +329,7 @@ export default function DashboardPage() {
             <EmptyState
               compact
               className="mt-4"
-              icon={<Sparkles className="size-5" />}
+              icon={<BookOpen className="size-5" />}
               title={t("dashboard.noTasks")}
               description={t("dashboard.noTasksDesc")}
               action={
